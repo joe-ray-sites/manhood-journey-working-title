@@ -170,6 +170,17 @@
 }
 /* end generated tokens */
 
+/* ── The phone's own edges ── Bars use --sat (top) and --nav-sab (bottom nav), never env() directly.
+   Opened from the Home Screen, an iPhone blurs a strip reaching about 30px below its status bar, so the header's content sits
+   lower there; and the home bar needs far less than the 34px iOS reserves, so the nav sits closer to the bottom edge.
+   Everywhere else (Safari, Android, computers) both are exactly the plain insets. ── */
+:root { --sat-extra: 0px; --sat: calc(env(safe-area-inset-top, 0px) + var(--sat-extra)); --nav-sab: env(safe-area-inset-bottom, 0px); }
+@supports (-webkit-touch-callout: none) {
+  @media (display-mode: standalone) {
+    :root { --sat-extra: min(env(safe-area-inset-top, 0px), 28px); --nav-sab: max(0px, calc(env(safe-area-inset-bottom, 0px) - 24px)); }
+  }
+}
+
 /* ── Reset & Base ── */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 html { font-size: 16px; -webkit-text-size-adjust: 100%; }
@@ -194,9 +205,9 @@ input, select, textarea { font-family: inherit; font-size: 16px; color: inherit;
 
 /* ── Layout ── */
 .content {
-  padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+  padding-bottom: calc(96px + var(--nav-sab));
   background: var(--md-sys-color-background);                        /* the page (see body) */
-  min-height: calc(100dvh - 56px - env(safe-area-inset-top, 0px));    /* + the top bar = one screen */
+  min-height: calc(100dvh - 56px - var(--sat));    /* + the top bar = one screen */
   transition: background 0.3s;
 }
 .section { display: none; }
@@ -363,8 +374,8 @@ button.chip:active { border-color: var(--md-sys-color-primary); }
   background: var(--mj-chrome);
   color: var(--mj-on-chrome);
   box-shadow: var(--md-sys-elevation-2);
-  height: calc(56px + env(safe-area-inset-top, 0px));
-  padding: env(safe-area-inset-top, 0px) 8px 0 16px;
+  height: calc(56px + var(--sat));
+  padding: var(--sat) 8px 0 16px;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -419,7 +430,7 @@ button.chip:active { border-color: var(--md-sys-color-primary); }
 @keyframes mjMenuDrop { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
 .header-menu {
   position: fixed;
-  top: calc(56px + env(safe-area-inset-top, 0px) + 6px);
+  top: calc(56px + var(--sat) + 6px);
   right: 8px;
   width: min(260px, calc(100vw - 16px));
   z-index: 1200;
@@ -455,8 +466,8 @@ button.chip:active { border-color: var(--md-sys-color-primary); }
   background: var(--mj-chrome);
   box-shadow: 0 -1px 0 rgba(0,0,0,0.14);
   display: flex;
-  height: calc(80px + env(safe-area-inset-bottom, 0px));
-  padding-bottom: env(safe-area-inset-bottom, 0px);
+  height: calc(80px + var(--nav-sab));
+  padding-bottom: var(--nav-sab);
   transition: background 0.3s;
 }
 .nav-tab {
@@ -549,13 +560,13 @@ button.chip:active { border-color: var(--md-sys-color-primary); }
   width: 100%; max-width: 640px;
   /* 92dvh normally; when the keyboard pins the overlay to the visual viewport,
      100% of that smaller box wins, so the sheet never overflows the screen. */
-  height: min(92dvh, 100%); display: flex;
+  height: min(92dvh, calc(100% - var(--sat))); display: flex;
   flex-direction: column;
   box-shadow: 0 -4px 32px rgba(0,0,0,0.35);
   outline: none;
 }
 .sheet-overlay.open .sheet { animation: mjSheetUp 0.28s cubic-bezier(0.22,1,0.36,1); }
-.sheet--auto { height: auto; max-height: min(92dvh, 100%); }
+.sheet--auto { height: auto; max-height: min(92dvh, calc(100% - var(--sat))); }
 .sheet-drag {
   width: 36px; height: 4px; border-radius: 2px;
   background: var(--md-sys-color-outline-variant);
@@ -713,9 +724,9 @@ html.mj-overlay-open body { overflow: hidden; }
   align-items: center;
   gap: 4px;
   flex-shrink: 0;
-  min-height: calc(56px + env(safe-area-inset-top, 0px));
+  min-height: calc(56px + var(--sat));
   padding: 4px 12px 4px 4px;
-  padding-top: calc(4px + env(safe-area-inset-top, 0px));
+  padding-top: calc(4px + var(--sat));
   background: var(--mj-chrome);
   color: var(--mj-on-chrome);
   box-shadow: var(--md-sys-elevation-2);
@@ -1191,7 +1202,7 @@ button.list-row:active, a.list-row:active { background: var(--md-sys-color-surfa
    stays whole. A sticky pill; the track scrolls sideways on the narrowest phones. The shadow is
    on the pill and the scrolling is on the track (overflow-x clips vertically too). ── */
 .sub-nav {
-  position: sticky; top: calc(56px + env(safe-area-inset-top, 0px) + 8px); z-index: 20;
+  position: sticky; top: calc(56px + var(--sat) + 8px); z-index: 20;
   margin: 0 0 14px; border-radius: 30px;
   background: var(--md-sys-color-surface);
   border: 1.5px solid var(--md-sys-color-primary);
@@ -1365,7 +1376,7 @@ input.field--short { width: 148px; }
     container: page / inline-size;
     background: none; min-height: 0;
     margin-left: var(--rail-push);
-    padding-top: env(safe-area-inset-top, 0px);
+    padding-top: var(--sat);
     padding-bottom: 0;
     transition: margin-left 0.26s cubic-bezier(0.2, 0, 0, 1);
   }
@@ -1375,7 +1386,7 @@ input.field--short { width: 148px; }
     top: 0; bottom: 0; left: 0; right: auto;
     width: var(--rail-w); height: auto;
     flex-direction: column; align-items: stretch; gap: 4px;
-    padding: calc(env(safe-area-inset-top, 0px) + 12px) 12px calc(env(safe-area-inset-bottom, 0px) + 14px);
+    padding: calc(var(--sat) + 12px) 12px calc(env(safe-area-inset-bottom, 0px) + 14px);
     box-shadow: 1px 0 0 rgba(0,0,0,0.14);
     overflow-x: hidden; overflow-y: auto; scrollbar-width: none;
     transition: width 0.26s cubic-bezier(0.2, 0, 0, 1), background 0.3s, box-shadow 0.26s;
@@ -1478,7 +1489,7 @@ input.field--short { width: 148px; }
   .home-foot { max-width: 1000px; padding: 28px 32px 56px; }
 
   /* ── Moments: browse cards two across; an experience's pages keep a reading measure ── */
-  .sub-nav { top: calc(env(safe-area-inset-top, 0px) + 16px); max-width: 620px; }
+  .sub-nav { top: calc(var(--sat) + 16px); max-width: 620px; }
   .exp-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
   .wk { max-width: 760px; }
 
@@ -1527,12 +1538,12 @@ input.field--short { width: 148px; }
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     grid-template-rows: 1fr auto auto 1fr;
-    min-height: calc(100dvh - env(safe-area-inset-top, 0px));
+    min-height: calc(100dvh - var(--sat));
   }
   .home-hero {
     grid-column: 1; grid-row: 1 / -1; align-self: start;
-    position: sticky; top: env(safe-area-inset-top, 0px);
-    height: calc(100dvh - env(safe-area-inset-top, 0px)); min-height: 0;
+    position: sticky; top: var(--sat);
+    height: calc(100dvh - var(--sat)); min-height: 0;
   }
   .home-hero-content { padding: 0 48px 56px; }
   .hero-h1 { font-size: clamp(44px, 5.2cqi, 76px); }
@@ -1551,7 +1562,7 @@ input.field--short { width: 148px; }
   .section-inner:has(> .pick-strip) > .tab-head, .section-inner:has(> .pick-strip) > .exp-back { grid-column: 1 / -1; }
   .section-inner:has(> .pick-strip) > .exp-back { justify-self: start; }
   .section-inner > .pick-strip {
-    grid-column: 1; position: sticky; top: calc(env(safe-area-inset-top, 0px) + 16px);
+    grid-column: 1; position: sticky; top: calc(var(--sat) + 16px);
     display: flex; flex-direction: column; flex-wrap: nowrap; gap: 8px; padding: 0; margin: 0;
   }
   .section-inner > .pick-strip .pick-tile { width: 100%; min-height: 0; flex-direction: row; align-items: center; gap: 12px; padding: 14px 16px; }
